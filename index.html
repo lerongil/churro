@@ -24,67 +24,72 @@ body{display:flex;align-items:center;justify-content:center}
 </head>
 <body>
 <style>
+html{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sw:100vw;--sh:100vh}
+html.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
+#stage{position:relative;width:100%;min-height:100%;display:flex;align-items:center;justify-content:center}
 #wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px;box-sizing:border-box;width:100%;-webkit-touch-callout:none}
 #c{width:min(100%,960px,calc((100dvh - 90px)*16/9));aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;border:3px solid #2a2634;border-radius:4px;outline:none;touch-action:none;cursor:pointer;box-sizing:border-box}
 button{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border:2px solid var(--btn2);border-bottom-width:5px;border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:0}
 button:active,button.on{background:var(--btn2);border-bottom-width:2px;transform:translateY(3px)}
-#bm{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:34px;height:34px;font-size:16px;border-radius:50%;border-bottom-width:2px;opacity:.6;z-index:3}
-/* thumb controls: only on touch screens */
+#bm{position:absolute;top:8px;right:8px;width:34px;height:34px;font-size:16px;border-radius:50%;border-bottom-width:2px;opacity:.6;z-index:3}
 #pad{display:none;justify-content:space-between;align-items:flex-end;width:100%;box-sizing:border-box;padding:6px 10px;gap:10px}
 #pad .side{display:flex;gap:10px;align-items:center}
 #pad .col{display:flex;flex-direction:column;gap:10px}
-#pad button{width:min(19vw,84px);height:min(19vw,84px);font-size:26px}
-#pad #bs{width:min(30vw,124px);height:min(30vw,124px);border-radius:50%;background:#a8571f;border-color:#d98a3d;font-size:17px;letter-spacing:1px}
+#pad button{width:84px;height:84px;font-size:26px}
+#pad #bs{width:124px;height:124px;border-radius:50%;background:#a8571f;border-color:#d98a3d;font-size:17px;letter-spacing:1px}
 #pad #bs:active{background:#c46d2b}
-#pad #bj,#pad #bd{height:min(14vw,58px)}
+#pad #bj,#pad #bd{height:58px}
 .help{margin:0;font-size:12px;color:var(--dim);text-align:center;line-height:1.6}
 .help b{color:var(--gold);font-weight:700}
-.rot{display:none}
 #share{user-select:text;-webkit-user-select:text;color:var(--ink);border:1px dashed var(--btn2);border-radius:6px;padding:8px 12px;max-width:560px;font-size:13px}
-@media (pointer:coarse){
-  body{align-items:flex-start}
-  #pad{display:flex}
-  .kb{display:none}
-  #c{width:min(100%,calc((100dvh - 200px)*16/9))}
-}
-@media (pointer:coarse) and (orientation:portrait){#bm{position:static;order:1;align-self:flex-end;opacity:.8}#pad{order:2}.help,#share{order:3}.rot{display:block}#wrap{min-height:100dvh;justify-content:flex-start}#pad{margin-top:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
-/* phone held sideways: the game fills the screen and the controls float over its edges */
-@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
-  body{align-items:center}
-  #wrap{padding:0;gap:0}
-  #c{width:min(100vw,calc(100dvh*16/9));border:0;border-radius:0}
-  #pad{position:fixed;inset:0;padding:0 calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));pointer-events:none;z-index:2}
-  #pad .side{pointer-events:auto;opacity:.62}
-  #pad button{width:min(15vh,64px);height:min(15vh,64px);font-size:22px}
-  #pad #bs{width:min(26vh,104px);height:min(26vh,104px);font-size:15px}
-  #pad #bj,#pad #bd{height:min(12vh,48px)}
-  #pad .side.r{flex-direction:column;align-items:center;gap:8px}
-  #pad .side.r .col{flex-direction:row;gap:8px}
-  #share{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:var(--bg);z-index:4;max-width:70vw}
-}
-/* wide phones: room for the controls beside the game, so nothing is covered */
-@media (pointer:coarse) and (orientation:landscape) and (max-height:520px) and (min-aspect-ratio:2/1){
-  #c{width:min(calc(100vw - 264px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc(100dvh*16/9))}
-  #pad .side{opacity:1}
-  #pad button{width:56px;height:56px}
-  #pad #bs{width:104px;height:104px}
-  #pad #bj,#pad #bd{width:48px;height:46px}
-}
-.pill{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center;background:#1f1c28;border:2px solid var(--btn2);border-radius:999px;padding:4px 6px 4px 14px;font-size:12px;color:var(--ink);max-width:92vw;white-space:nowrap}
+/* touch screens get thumb controls; the page script picks one of the layouts below */
+html.touch #pad{display:flex}
+html.touch .kb{display:none}
+/* tablets: game on top, controls along the bottom */
+html.up #stage{align-items:flex-start}
+html.up #wrap{min-height:var(--sh);padding-top:calc(44px + env(safe-area-inset-top))}
+html.up #c{width:min(100%,calc((var(--sh) - 260px)*16/9))}
+html.up #c{margin-top:auto}
+html.up #pad{margin-top:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+/* phones: always a full-screen sideways game. Held upright, the whole stage is turned to match */
+html.land,html.land body{overflow:hidden}
+html.land #stage{position:fixed;left:0;top:0;width:var(--sw);height:var(--sh);min-height:0}
+html.rot #stage{transform-origin:0 0;transform:translateX(var(--sh)) rotate(90deg)}
+html.land #wrap{padding:0 0 0 var(--sl);gap:0;height:100%;justify-content:center}
+html.land #c{width:min(calc(var(--sw) - var(--sl)),calc(var(--sh)*16/9));border:0;border-radius:0}
+html.land #pad{position:absolute;inset:0;padding:0 18px calc(12px + var(--sb)) calc(18px + var(--sl));pointer-events:none;z-index:2}
+html.land #pad .side{pointer-events:auto;opacity:.62}
+html.land #pad button{width:60px;height:60px;font-size:22px}
+html.land #pad #bs{width:104px;height:104px;font-size:15px}
+html.land #pad #bj,html.land #pad #bd{width:48px;height:46px}
+html.land #pad .side.r{flex-direction:column;align-items:center;gap:8px}
+html.land #pad .side.r .col{flex-direction:row;gap:8px}
+html.land #share{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--bg);z-index:4;max-width:70%}
+html.land #bm{top:calc(8px + var(--st));right:14px}
+html.land:not(.wide) #bm{top:15%}
+/* wide phones have room for the controls beside the game, so nothing is covered */
+html.wide #c{width:min(calc(var(--sw) - var(--sl) - 284px),calc(var(--sh)*16/9))}
+html.wide #pad .side{opacity:1}
+html.wide #pad button{width:56px;height:56px}
+.pill{position:absolute;top:calc(6px + var(--st));left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center;background:#1f1c28;border:2px solid var(--btn2);border-radius:999px;padding:4px 6px 4px 14px;font-size:12px;color:var(--ink);max-width:92%;white-space:nowrap}
 .pill b{color:var(--gold);letter-spacing:2px}
 .pill button{font-size:12px;padding:6px 12px;border-radius:999px;border-bottom-width:2px;background:#a8571f;border-color:#d98a3d}
 .pill .x{background:transparent;border:0;color:var(--dim);padding:6px 8px}
-#ol{position:fixed;inset:0;z-index:6;background:rgba(12,10,18,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+#ol{position:absolute;inset:0;z-index:6;background:rgba(12,10,18,.88);display:flex;align-items:center;justify-content:center;padding:8px}
 #ol[hidden],.pill[hidden]{display:none}
-#ol .box{background:#1f1c28;border:3px solid var(--btn2);border-radius:10px;padding:16px;width:min(100%,320px);display:flex;flex-direction:column;gap:10px;text-align:center;box-sizing:border-box}
-#ol h2{margin:0;font-size:16px;color:var(--gold);letter-spacing:2px}
-#ol p{margin:0;font-size:12px;color:var(--dim);min-height:1em}
-#ol button{padding:12px;font-size:15px}
+#ol .box{background:#1f1c28;border:3px solid var(--btn2);border-radius:10px;padding:12px;width:min(100%,330px);display:flex;flex-direction:column;gap:8px;text-align:center;box-sizing:border-box}
+#ol h2{margin:0;font-size:15px;color:var(--gold);letter-spacing:2px}
+#ol p{margin:0;font-size:12px;color:var(--dim)}
+#ol button{height:40px;font-size:14px;border-radius:10px;border-bottom-width:4px}
 #ol .go{background:#a8571f;border-color:#d98a3d}
 #ol .row{display:flex;gap:8px}
-#ol input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:700;letter-spacing:6px;text-align:center;text-transform:uppercase;background:#14121a;color:var(--ink);border:2px solid var(--btn2);border-radius:10px;padding:10px}
-#ol .row button{flex:0 0 36%}
+#ol .row button{flex:1}
+#olcode{display:flex;gap:8px;justify-content:center}
+#olcode span{width:38px;height:36px;line-height:36px;font-size:20px;font-weight:700;background:#14121a;border:2px solid var(--btn2);border-radius:8px;color:var(--ink)}
+#olk{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#olk button{height:32px;font-size:14px;border-radius:7px;border-bottom-width:3px}
 </style>
+<div id="stage">
 <div id="wrap">
   <canvas id="c" width="320" height="180" tabindex="0" aria-label="Churro game"></canvas>
   <div id="pad">
@@ -102,7 +107,6 @@ button:active,button.on{background:var(--btn2);border-bottom-width:2px;transform
   </div>
   <button id="bm" aria-label="Toggle sound">&#9834;</button>
   <p class="help kb"><b>&larr; &rarr;</b> walk &nbsp;·&nbsp; <b>&uarr;</b> jump &nbsp;·&nbsp; <b>&darr;</b> duck &nbsp;·&nbsp; <b>Space</b> shake &nbsp;·&nbsp; <b>M</b> sound &nbsp;·&nbsp; <b>Esc</b> menu<br>Versus on one keyboard: <b>A D W S</b> + <b>Space</b> against <b>arrows</b> + <b>Enter</b></p>
-  <p class="help rot">Turn your phone sideways for a bigger view.</p>
   <p id="share" class="help" hidden></p>
 </div>
 <div class="pill" id="ins" hidden><span id="inst">Add Churro to your home screen</span><button id="insb">Install</button><button class="x" id="insx" aria-label="Dismiss">&#10005;</button></div>
@@ -110,11 +114,12 @@ button:active,button.on{background:var(--btn2);border-bottom-width:2px;transform
 <div id="ol" hidden><div class="box">
   <h2>PLAY ONLINE</h2>
   <button class="go" id="olc">Create a room</button>
-  <p>or join a friend's room</p>
-  <div class="row"><input id="oli" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Room code"><button class="go" id="olj">Join</button></div>
-  <p id="olm"></p>
-  <button id="olx">Back</button>
+  <p id="olm">or enter a friend's room code</p>
+  <div id="olcode" aria-label="Room code"><span></span><span></span><span></span><span></span></div>
+  <div id="olk"></div>
+  <div class="row"><button id="olx">Back</button><button id="olb" aria-label="Delete letter">&#9003;</button><button class="go" id="olj">Join</button></div>
 </div></div>
+</div>
 <script>
 (()=>{
 const W=320,H=180,FLOOR=150,ROUND_T=24,OVER=9;
@@ -340,7 +345,7 @@ function update(dt){
 /* ---------- online: one player hosts the platform, the other sends their moves ---------- */
 function pub(ch){try{const r=net.room.presence({ch});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function leaveNet(note){if(net.room&&net.state!=='off')pub(null);p2pClose();net.state='off';net.host=net.guest=null;net.lastCh=null;net.lost=0;newGame('title');menu=2;net.note=note||'';net.noteT=note?4:0;}
-function goOnline(){document.getElementById('olm').textContent='';document.getElementById('ol').hidden=false;}
+function goOnline(){olSet('');olT=performance.now();document.getElementById('ol').hidden=false;}
 function restartOnline(){net.gid++;newGame('play',2);S.P[1].remote=true;sfx.ding();}
 const encC=c=>[c.x,c.ti,r2(c.lo),r2(c.hi),c.need,c.hidden?1:0,ST.indexOf(c.state),c.prog[0],c.prog[1],r2(c.pat),c.in[0],c.in[1],c.si,c.shi,c.hr,r2(c.seed),c.leaving?1:0,r2(c.a),r2(c.oy),c.sayT>0?c.say:'',r2(c.sayT),c.buyer,c.happy>0?1:0,c.grump>0?1:0];
 function decC(a){const ti=num(a[1],0,TYPES.length-1)|0,t=TYPES[ti];
@@ -602,7 +607,7 @@ function input(pi,k,down){
   const p=net.state==='guest'?S.P[1]:(online()||S.n===1)?S.P[0]:S.P[pi];
   if(k==='s'){if(down)localShake(p);}else if(k==='j'){if(down)jump(p);}else if(k==='d')p.duck=!!down;else p.mv[k]=down?1:0;}
 const KEY={a:[0,'l'],d:[0,'r'],w:[0,'j'],s:[0,'d'],' ':[0,'s'],f:[0,'s'],arrowleft:[1,'l'],arrowright:[1,'r'],arrowup:[1,'j'],arrowdown:[1,'d'],enter:[1,'s'],shift:[1,'s']};
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase(),m=KEY[k];
+addEventListener('keydown',e=>{if(olKey(e))return;const k=e.key.toLowerCase(),m=KEY[k];
   if(m){e.preventDefault();if(!e.repeat)input(m[0],m[1],true);}
   else if(k==='m'&&!e.repeat)toggleMute();
   else if(k==='escape'&&S.mode!=='title'){if(net.state!=='off')leaveNet('');else newGame('title');}});
@@ -614,7 +619,7 @@ function hold(el,key){const on=e=>{e.preventDefault();input(0,key,true);el.class
 hold($('bl'),'l');hold($('br'),'r');hold($('bd'),'d');$('bj').addEventListener('pointerdown',e=>{e.preventDefault();input(0,'j',true);});
 $('bs').addEventListener('pointerdown',e=>{e.preventDefault();input(0,'s',true);});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();if($('ol').hidden===false)return;
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const r=cv.getBoundingClientRect(),x=ROT?(e.clientY-r.top)/r.height*W:(e.clientX-r.left)/r.width*W,y=ROT?(r.right-e.clientX)/r.width*H:(e.clientY-r.top)/r.height*H;
   if(S.mode==='end'){if(S.endT>.8)BTN.forEach((b,i)=>{if(x>=b.x&&x<b.x+b.w&&y>=117&&y<140)endAct(i);});return;}
   if(S.mode==='title'&&net.state==='off')MX.forEach((mx,i)=>{if(x>=mx&&x<mx+52&&y>=62&&y<82)menu=i;});
   input(0,'s',true);});
@@ -623,13 +628,29 @@ $('bm').addEventListener('click',toggleMute);
 for(const b of document.querySelectorAll('button'))b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.preventDefault();});
 
 for(const ev of ['contextmenu','gesturestart','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
-const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+const touch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+let ROT=false;
+/* pick the layout: phones always play sideways (turned for you if held upright), tablets upright, computers as a page */
+function layout(){const de=document.documentElement;if(!de||!de.classList)return;
+  const iw=window.innerWidth||320,ih=window.innerHeight||180,small=Math.min(iw,ih)<600,land=touch&&small,rot=land&&ih>iw,sw=rot?ih:iw,sh=rot?iw:ih;
+  de.classList.toggle('touch',touch);de.classList.toggle('land',land);de.classList.toggle('rot',rot);de.classList.toggle('up',touch&&!small);de.classList.toggle('wide',land&&sw/sh>=1.9);
+  de.style.setProperty('--sw',sw+'px');de.style.setProperty('--sh',sh+'px');ROT=rot;}
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,150));layout();
 
 /* ---------- online panel, invite and install ---------- */
+let olv='',olT=0;
+/* the tap that opens the panel must not also press whatever button appears under the finger */
+$('ol').addEventListener('click',e=>{if(performance.now()-olT<400){e.stopPropagation();e.preventDefault();}},true);
+function olSet(v){olv=v.slice(0,4);[...$('olcode').children].forEach((el,i)=>{el.textContent=olv[i]||'';});$('olm').textContent="or enter a friend's room code";}
+function olJoin(){if(!joinRoom(olv)){$('olm').textContent='The code is 4 letters.';return;}$('ol').hidden=true;}
+function olKey(e){if($('ol').hidden!==false)return false;const k=e.key;
+  if(/^[a-z]$/i.test(k)&&!e.metaKey&&!e.ctrlKey)olSet(olv+k.toUpperCase());else if(k==='Backspace')olSet(olv.slice(0,-1));else if(k==='Enter')olJoin();else if(k==='Escape')$('ol').hidden=true;else return true;
+  e.preventDefault();return true;}
+for(const ch of ABC){const bt=document.createElement('button');bt.textContent=ch;bt.onclick=()=>olSet(olv+ch);$('olk').appendChild(bt);}
 $('olc').onclick=()=>{$('ol').hidden=true;createRoom(0);};
-$('olj').onclick=()=>{if(!joinRoom($('oli').value)){$('olm').textContent='Enter the 4-letter code.';return;}$('oli').blur();$('ol').hidden=true;};
+$('olj').onclick=olJoin;
+$('olb').onclick=()=>olSet(olv.slice(0,-1));
 $('olx').onclick=()=>{$('ol').hidden=true;};
-$('oli').addEventListener('keydown',e=>{if(e.key==='Enter')$('olj').onclick();});
 $('invb').onclick=()=>{const url=GAMEURL+'?room='+P2P.code,text='Play Churro with me! Room code: '+P2P.code;
   if(navigator.share)navigator.share({title:'Churro',text,url}).catch(()=>{});
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{net.note='INVITE LINK COPIED';net.noteT=3;},()=>{})}catch(e){}}};
