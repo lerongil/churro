@@ -1,0 +1,4 @@
+Churro bundles two open-source components:
+
+- PeerJS (peerjs.min.js), MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang. https://peerjs.com
+- Silkscreen typeface by Jason Kottke, SIL Open Font License 1.1 (embedded in index.html). https://fonts.google.com/specimen/Silkscreen
